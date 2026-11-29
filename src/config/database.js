@@ -1,8 +1,11 @@
 import 'dotenv/config';
-import prismaClient from '@prisma/client';
+import { createRequire } from 'node:module';
 import { PrismaPg } from '@prisma/adapter-pg';
 
-const { PrismaClient } = prismaClient;
+const require = createRequire(import.meta.url);
+const { PrismaClient, Prisma } = require('@prisma/client');
+
+export { Prisma };
 
 if (!process.env.DATABASE_URL) {
   throw new Error('DATABASE_URL deve ser configurada.');

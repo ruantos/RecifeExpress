@@ -1,5 +1,4 @@
-import { Prisma } from '@prisma/client';
-import { prisma } from '../config/database.js';
+import { prisma, Prisma } from '../config/database.js';
 import { HttpError } from './httpError.js';
 
 const includeOrder = {
