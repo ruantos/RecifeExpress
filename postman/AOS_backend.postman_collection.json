@@ -2,7 +2,7 @@
   "info": {
     "name": "Recife Express — demonstração completa",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Importe também o ambiente example e configure baseUrl/password. Execute o seed antes. Execute as pastas em ordem. Cada descrição informa o status HTTP esperado; scripts de pós-resposta apenas capturam variáveis, sem testes/assertions. A coleção cria registros próprios por execução e os exclui logicamente ao final; não altera os dados de negócio pré-cadastrados. Contas temporárias são desativadas e todas as sessões criadas são encerradas. Para repetir, recomece pela primeira requisição. Senhas e tokens do ambiente versionado estão vazios."
+    "description": "Importe somente este arquivo no Postman. Selecione No environment para evitar sobrescrever as variáveis da coleção. Na aba Variables da coleção, confira baseUrl (Render por padrão; para execução local use http://localhost:3000) e preencha password com a senha das contas de demonstração fornecida pela equipe. O seed deve estar previamente aplicado no banco; não o execute novamente apenas para usar a coleção. Execute as pastas em ordem, começando pela primeira requisição. Cada descrição informa o status HTTP esperado; scripts de pós-resposta apenas capturam variáveis da coleção, sem testes/assertions. A coleção cria registros próprios por execução e os exclui logicamente ao final; não altera os dados de negócio pré-cadastrados. Contas temporárias são desativadas e todas as sessões criadas são encerradas. Para repetir, recomece pela primeira requisição. Senhas, tokens e IDs capturados estão vazios no arquivo de entrega. Antes de exportar novamente, limpe senhas e tokens. Não é necessário importar um arquivo de ambiente separado."
   },
   "event": [
     {
@@ -10,8 +10,8 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "const password = pm.environment.get('password');",
-          "if (typeof password !== 'string' || password.length < 8) throw new Error('Configure password no ambiente selecionado com o mesmo valor de SEED_PASSWORD.');",
+          "const password = pm.collectionVariables.get('password');",
+          "if (typeof password !== 'string' || password.length < 8) throw new Error('Configure password na aba Variables da coleção com a senha das contas de demonstração.');",
           "pm.variables.set('passwordJson', JSON.stringify(password));"
         ]
       }
@@ -52,11 +52,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.environment.set('runId', pm.variables.replaceIn('{{$guid}}'));",
-                  "pm.environment.set('signupEmail', 'demo-' + pm.environment.get('runId') + '@example.com');",
-                  "pm.environment.set('wrongPassword', pm.variables.replaceIn('{{$guid}}'));",
-                  "pm.environment.set('unknownTrackingCode', pm.variables.replaceIn('{{$guid}}'));",
-                  "for (const key of ['attendantToken','otherAttendantToken','courierToken','otherCourierToken','signupToken','customerId','foreignCustomerId','productId','secondProductId','inactiveProductId','foreignProductId','orderId','secondOrderId','foreignOrderId','itemId','addedItemId','wrongParentItemId','deliveryId','failedDeliveryId','trackingCode','failedTrackingCode']) pm.environment.unset(key);"
+                  "pm.collectionVariables.set('runId', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('signupEmail', 'demo-' + pm.collectionVariables.get('runId') + '@example.com');",
+                  "pm.collectionVariables.set('wrongPassword', pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('unknownTrackingCode', pm.variables.replaceIn('{{$guid}}'));",
+                  "for (const key of ['attendantToken','otherAttendantToken','courierToken','otherCourierToken','signupToken','customerId','foreignCustomerId','productId','secondProductId','inactiveProductId','foreignProductId','orderId','secondOrderId','foreignOrderId','itemId','addedItemId','wrongParentItemId','deliveryId','failedDeliveryId','trackingCode','failedTrackingCode']) pm.collectionVariables.unset(key);"
                 ]
               }
             },
@@ -67,7 +67,7 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"signupUserId\", data.user.id);",
+                  "  pm.collectionVariables.set(\"signupUserId\", data.user.id);",
                   "}"
                 ]
               }
@@ -107,7 +107,7 @@
                 "exec": [
                   "if (pm.response.code === 200) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"signupToken\", data.accessToken);",
+                  "  pm.collectionVariables.set(\"signupToken\", data.accessToken);",
                   "}"
                 ]
               }
@@ -147,8 +147,8 @@
                 "exec": [
                   "if (pm.response.code === 200) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"attendantToken\", data.accessToken);",
-                  "  pm.environment.set(\"attendantId\", data.user.id);",
+                  "  pm.collectionVariables.set(\"attendantToken\", data.accessToken);",
+                  "  pm.collectionVariables.set(\"attendantId\", data.user.id);",
                   "}"
                 ]
               }
@@ -188,8 +188,8 @@
                 "exec": [
                   "if (pm.response.code === 200) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"otherAttendantToken\", data.accessToken);",
-                  "  pm.environment.set(\"otherAttendantId\", data.user.id);",
+                  "  pm.collectionVariables.set(\"otherAttendantToken\", data.accessToken);",
+                  "  pm.collectionVariables.set(\"otherAttendantId\", data.user.id);",
                   "}"
                 ]
               }
@@ -229,8 +229,8 @@
                 "exec": [
                   "if (pm.response.code === 200) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"courierToken\", data.accessToken);",
-                  "  pm.environment.set(\"courierId\", data.user.id);",
+                  "  pm.collectionVariables.set(\"courierToken\", data.accessToken);",
+                  "  pm.collectionVariables.set(\"courierId\", data.user.id);",
                   "}"
                 ]
               }
@@ -270,8 +270,8 @@
                 "exec": [
                   "if (pm.response.code === 200) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"otherCourierToken\", data.accessToken);",
-                  "  pm.environment.set(\"otherCourierId\", data.user.id);",
+                  "  pm.collectionVariables.set(\"otherCourierToken\", data.accessToken);",
+                  "  pm.collectionVariables.set(\"otherCourierId\", data.user.id);",
                   "}"
                 ]
               }
@@ -551,7 +551,7 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"customerId\", data.customer.id);",
+                  "  pm.collectionVariables.set(\"customerId\", data.customer.id);",
                   "}"
                 ]
               }
@@ -669,7 +669,7 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"foreignCustomerId\", data.customer.id);",
+                  "  pm.collectionVariables.set(\"foreignCustomerId\", data.customer.id);",
                   "}"
                 ]
               }
@@ -716,7 +716,7 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"productId\", data.product.id);",
+                  "  pm.collectionVariables.set(\"productId\", data.product.id);",
                   "}"
                 ]
               }
@@ -763,7 +763,7 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"secondProductId\", data.product.id);",
+                  "  pm.collectionVariables.set(\"secondProductId\", data.product.id);",
                   "}"
                 ]
               }
@@ -810,7 +810,7 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"inactiveProductId\", data.product.id);",
+                  "  pm.collectionVariables.set(\"inactiveProductId\", data.product.id);",
                   "}"
                 ]
               }
@@ -857,7 +857,7 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"foreignProductId\", data.product.id);",
+                  "  pm.collectionVariables.set(\"foreignProductId\", data.product.id);",
                   "}"
                 ]
               }
@@ -980,8 +980,8 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"orderId\", data.order.id);",
-                  "  pm.environment.set(\"itemId\", data.order.items[0].id);",
+                  "  pm.collectionVariables.set(\"orderId\", data.order.id);",
+                  "  pm.collectionVariables.set(\"itemId\", data.order.items[0].id);",
                   "}"
                 ]
               }
@@ -1012,7 +1012,7 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/orders?status=RECEIVED&from={{from}}&to={{to}}",
-            "description": "Esperado: HTTP 200. Altere from/to no ambiente para demonstrar os filtros inclusivos de createdAt.",
+            "description": "Esperado: HTTP 200. Altere from/to nas variáveis da coleção para demonstrar os filtros inclusivos de createdAt.",
             "header": [],
             "auth": {
               "type": "bearer",
@@ -1123,7 +1123,7 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"addedItemId\", data.item.id);",
+                  "  pm.collectionVariables.set(\"addedItemId\", data.item.id);",
                   "}"
                 ]
               }
@@ -1293,8 +1293,8 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"secondOrderId\", data.order.id);",
-                  "  pm.environment.set(\"wrongParentItemId\", data.order.items[0].id);",
+                  "  pm.collectionVariables.set(\"secondOrderId\", data.order.id);",
+                  "  pm.collectionVariables.set(\"wrongParentItemId\", data.order.items[0].id);",
                   "}"
                 ]
               }
@@ -1341,7 +1341,7 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"foreignOrderId\", data.order.id);",
+                  "  pm.collectionVariables.set(\"foreignOrderId\", data.order.id);",
                   "}"
                 ]
               }
@@ -1984,8 +1984,8 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"deliveryId\", data.delivery.id);",
-                  "  pm.environment.set(\"trackingCode\", data.delivery.trackingCode);",
+                  "  pm.collectionVariables.set(\"deliveryId\", data.delivery.id);",
+                  "  pm.collectionVariables.set(\"trackingCode\", data.delivery.trackingCode);",
                   "}"
                 ]
               }
@@ -2477,8 +2477,8 @@
                 "exec": [
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json();",
-                  "  pm.environment.set(\"failedDeliveryId\", data.delivery.id);",
-                  "  pm.environment.set(\"failedTrackingCode\", data.delivery.trackingCode);",
+                  "  pm.collectionVariables.set(\"failedDeliveryId\", data.delivery.id);",
+                  "  pm.collectionVariables.set(\"failedTrackingCode\", data.delivery.trackingCode);",
                   "}"
                 ]
               }
@@ -3094,6 +3094,198 @@
           }
         }
       ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://recife-express.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "attendantEmail",
+      "value": "atendente1@example.com",
+      "type": "string"
+    },
+    {
+      "key": "otherAttendantEmail",
+      "value": "atendente2@example.com",
+      "type": "string"
+    },
+    {
+      "key": "courierEmail",
+      "value": "entregador1@example.com",
+      "type": "string"
+    },
+    {
+      "key": "otherCourierEmail",
+      "value": "entregador2@example.com",
+      "type": "string"
+    },
+    {
+      "key": "from",
+      "value": "2026-01-01T00:00:00Z",
+      "type": "string"
+    },
+    {
+      "key": "to",
+      "value": "2026-12-31T23:59:59.999Z",
+      "type": "string"
+    },
+    {
+      "key": "runId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "signupEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "signupUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "signupToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "wrongPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "unknownTrackingCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "attendantToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherAttendantToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "courierToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherCourierToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "attendantId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherAttendantId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "courierId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "otherCourierId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "foreignCustomerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "productId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "secondProductId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "inactiveProductId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "foreignProductId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "secondOrderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "foreignOrderId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "itemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "addedItemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "wrongParentItemId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "deliveryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "failedDeliveryId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "trackingCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "failedTrackingCode",
+      "value": "",
+      "type": "string"
     }
   ]
 }

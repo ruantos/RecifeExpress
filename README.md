@@ -332,6 +332,38 @@ Use o ambiente de exemplo vazio para compartilhar ou entregar. Exportações loc
 
 Verificação da etapa 9 em PostgreSQL descartável: seed executado duas vezes com os mesmos registros e comparado integralmente, sem duplicatas ou mudanças de hashes/datas/códigos; alterações de produto e exclusão lógica preservadas em nova execução; senhas ausentes/inválidas não gravam dados. Confirmados os mínimos das sete entidades e os relacionamentos. A coleção foi executada duas vezes via Newman, totalizando **234 respostas com status esperado**, captura de variáveis, dados do seed preservados e todas as sessões revogadas. Senha contendo aspas, barra e UTF-8 funcionou na interpolação JSON. Arquivos de entrega continuam sem credenciais ou tokens. Newman foi usado somente em `/tmp`, sem dependência ou tarefa de testes no projeto.
 
+## Publicação na Vercel com Neon
+
+O arquivo `vercel.json` configura o framework Express, instala as dependências incluindo o CLI Prisma e gera o Prisma Client em cada build. A Vercel usa o export padrão de `src/app.js` como entrada da API. Não é necessário criar uma pasta `api`, configurar rewrites ou definir um diretório de saída.
+
+1. Disponibilize as alterações deste projeto no seu repositório do GitHub.
+2. Acesse [New Project](https://vercel.com/new), importe `ruantos/AOS-backend` e selecione a branch desejada.
+3. Mantenha **Root Directory** na raiz do repositório e **Framework Preset** em **Express**. Em **Node.js Version**, escolha **24.x**. Use os comandos de instalação e build definidos em `vercel.json`, sem configurar Output Directory.
+4. Cadastre as variáveis abaixo em **Environment Variables** antes de clicar em **Deploy**. O `.env` local não é enviado para a Vercel.
+
+| Variável | Valor |
+|---|---|
+| `NODE_ENV` | `production` |
+| `DATABASE_URL` | URL PostgreSQL do Neon, com os parâmetros SSL exigidos pelo provedor |
+| `JWT_SECRET` | Segredo aleatório com pelo menos 32 bytes, mantido fora do Git |
+| `JWT_TTL_SECONDS` | `3600` |
+
+Não configure `PORT`, `RENDER` ou `VERCEL` manualmente. `SEED_PASSWORD` só é necessário ao executar o seed. Prefira um banco separado para Preview; configure as credenciais de produção no ambiente Production.
+
+Antes do primeiro acesso, aplique as migrações a partir de uma máquina com Node.js e com `DATABASE_URL` apontando para o banco de destino:
+
+```bash
+npm ci --include=dev
+npm run db:generate
+npm run db:deploy
+```
+
+O build da Vercel gera o cliente, mas não altera o banco. Execute `npm run db:deploy` também ao publicar novas migrações. Se o Neon já recebeu todas as migrações, não é necessário recriar o banco. O seed é opcional e separado: configure `SEED_PASSWORD` e execute `npm run db:seed` somente se precisar popular os dados acadêmicos.
+
+Após o deploy, use `https://SEU_PROJETO.vercel.app` como `baseUrl` do Postman. A raiz `/` retorna 404 em JSON e `/api-docs/` sem autenticação retorna 401; esses retornos são esperados. Faça login por `POST /auth/login` para usar a API e siga as instruções de autenticação da seção OpenAPI para acessar o Swagger. Após mudar variáveis na Vercel, faça um novo deploy para aplicá-las.
+
+A preparação dos arquivos não publica o projeto automaticamente. A URL final depende da importação e do deploy na sua conta. Referência: [Express na Vercel](https://vercel.com/docs/frameworks/backend/express).
+
 ## Publicação no Render com Neon
 
 O repositório contém `render.yaml` para um Web Service Node no plano Free e `.node-version` fixando a versão validada localmente. O PostgreSQL permanece no Neon; não é necessário criar outro banco no Render. O enunciado acadêmico original solicita Vercel; esta opção de hospedagem no Render foi preparada a pedido do usuário.
